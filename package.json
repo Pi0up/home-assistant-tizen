@@ -1,0 +1,28 @@
+{
+  "name": "home-assistant-tizen",
+  "version": "0.2.0",
+  "license": "GPL-3.0-only",
+  "description": "Home Assistant Lovelace client for Samsung Tizen Smart TVs (native .NET NUI WebView .tpk with automatic D-pad/cursor injection, LAN discovery, Dark/Light theme, and optional .wgt + HACS bridge)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:tizen": "vite --config vite.config.tizen.ts",
+    "build:tizen": "vite build --config vite.config.tizen.ts && node scripts/copy-tizen-manifest.mjs",
+    "build:companion": "vite build --config vite.config.companion.ts",
+    "build": "npm run build:tizen && npm run build:companion",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docker:build": "docker build --platform linux/amd64 -t ha-tizen-cli ./docker",
+    "docker:package": "bash scripts/package-wgt.sh",
+    "docker:deploy": "bash scripts/deploy-tv.sh",
+    "docker:package-tpk": "bash scripts/package-tpk.sh",
+    "docker:deploy-tpk": "bash scripts/deploy-tpk.sh"
+  },
+  "devDependencies": {
+    "happy-dom": "^17.4.4",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2",
+    "vitest": "^3.0.9"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Home Assistant Tizen TV Bridge",
+  "render_readme": true,
+  "filename": "ha-tizen-bridge.js",
+  "content_in_root": false
+}

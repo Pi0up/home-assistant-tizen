@@ -1,0 +1,75 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ha-tizen-bridge
+          path: dist/ha-tizen-bridge.js
+
+  package-tpk:
+    needs: build-web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: npm ci
+      - run: npm run build
+      - name: Stage web assets into tizen-dotnet
+        run: |
+          mkdir -p tizen-dotnet/res/web tizen-dotnet/shared/res
+          cp -R dist/tizen-app/. tizen-dotnet/res/web/
+          cp dist/ha-tizen-bridge.js tizen-dotnet/res/web/ha-tizen-bridge.js
+          cp tizen-app/public/icon.png tizen-dotnet/shared/res/icon.png
+      - name: Build Tizen .NET NUI package (.tpk)
+        run: |
+          dotnet build tizen-dotnet/HomeAssistantTizen.csproj -c Release
+          TPK_FILE="$(find tizen-dotnet/bin/Release -name '*.tpk' | head -n 1)"
+          cp "${TPK_FILE}" dist/HomeAssistantTizen-unsigned.tpk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HomeAssistantTizen-tpk
+          path: dist/HomeAssistantTizen-unsigned.tpk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-web, package-tpk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/HomeAssistantTizen-unsigned.tpk
+            release-assets/ha-tizen-bridge.js

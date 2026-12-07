@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>Home Assistant for Tizen TV</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <!-- Splash Screen (2s auto-redirect countdown) -->
+      <section id="view-splash" class="view view-splash hidden" aria-live="polite">
+        <div class="splash-card">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="88" height="88" fill="none">
+              <rect width="64" height="64" rx="16" fill="#18BCF2" />
+              <path
+                d="M32 13L13 30h5v19h28V30h5L32 13zm0 26a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"
+                fill="#FFFFFF"
+              />
+            </svg>
+          </div>
+          <h1 class="splash-title" data-i18n="appTitle">Home Assistant</h1>
+          <p id="splash-target" class="splash-target"></p>
+          <div class="splash-progress-track">
+            <div id="splash-progress-bar" class="splash-progress-bar"></div>
+          </div>
+          <p id="splash-status" class="splash-status"></p>
+          <p class="splash-hint" data-i18n="splashHint"></p>
+          <button
+            id="btn-splash-settings"
+            type="button"
+            class="btn btn-secondary focusable"
+            data-i18n="openSettings"
+          >
+            Settings
+          </button>
+        </div>
+      </section>
+
+      <!-- Setup Screen (TV-first configuration) -->
+      <section id="view-setup" class="view view-setup hidden">
+        <header class="setup-header">
+          <div class="brand-row">
+            <svg viewBox="0 0 64 64" width="56" height="56" fill="none" aria-hidden="true">
+              <rect width="64" height="64" rx="14" fill="#18BCF2" />
+              <path
+                d="M32 13L13 30h5v19h28V30h5L32 13zm0 26a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"
+                fill="#FFFFFF"
+              />
+            </svg>
+            <div>
+              <h1 data-i18n="setupTitle">Home Assistant for Tizen TV</h1>
+              <p class="subtitle" data-i18n="setupSubtitle"></p>
+            </div>
+          </div>
+          <div id="autodiscover-banner" class="autodiscover-banner hidden">
+            <span id="autodiscover-text"></span>
+            <button
+              id="btn-use-discovered"
+              type="button"
+              class="btn btn-accent focusable"
+              data-i18n="useDetected"
+            ></button>
+          </div>
+        </header>
+
+        <div id="setup-error" class="alert alert-error hidden" role="alert"></div>
+
+        <form id="setup-form" class="setup-form" novalidate>
+          <!-- Server URL -->
+          <div class="field-group">
+            <label for="input-server-url" class="field-label" data-i18n="serverUrlLabel"></label>
+            <input
+              id="input-server-url"
+              type="url"
+              class="tv-input focusable"
+              placeholder="http://192.168.1.50:8123"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <div class="quick-chips" role="group" aria-label="Quick URL helpers">
+              <button type="button" class="chip focusable" data-action="prefix" data-value="http://">
+                http://
+              </button>
+              <button type="button" class="chip focusable" data-action="prefix" data-value="https://">
+                https://
+              </button>
+              <button type="button" class="chip focusable" data-action="suffix" data-value=":8123">
+                :8123
+              </button>
+              <button
+                type="button"
+                class="chip focusable"
+                data-action="replace"
+                data-value="http://homeassistant.local:8123"
+              >
+                homeassistant.local:8123
+              </button>
+              <button
+                type="button"
+                class="chip focusable"
+                data-action="replace"
+                data-value="http://192.168."
+              >
+                192.168.
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Dashboard Path -->
+          <div class="field-group">
+            <label for="input-dashboard-path" class="field-label" data-i18n="dashboardPathLabel"></label>
+            <input
+              id="input-dashboard-path"
+              type="text"
+              class="tv-input focusable"
+              placeholder="/lovelace/tv"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <!-- Options Row: Clean TV Mode + Theme (Dark/Light) -->
+          <div class="options-grid">
+            <button
+              id="btn-toggle-sidebar"
+              type="button"
+              role="switch"
+              aria-checked="true"
+              class="toggle-card focusable"
+            >
+              <div class="toggle-text">
+                <span class="toggle-title" data-i18n="hideSidebarTitle"></span>
+                <span class="toggle-desc" data-i18n="hideSidebarDesc"></span>
+              </div>
+              <span class="toggle-pill" aria-hidden="true">
+                <span class="toggle-knob"></span>
+              </span>
+            </button>
+
+            <div class="theme-card" role="group" aria-label="Theme">
+              <span class="toggle-title" data-i18n="themeTitle"></span>
+              <div class="theme-buttons">
+                <button
+                  id="btn-theme-dark"
+                  type="button"
+                  class="theme-btn focusable is-active"
+                  data-theme-value="dark"
+                  aria-pressed="true"
+                  data-i18n="themeDark"
+                >
+                  Dark
+                </button>
+                <button
+                  id="btn-theme-light"
+                  type="button"
+                  class="theme-btn focusable"
+                  data-theme-value="light"
+                  aria-pressed="false"
+                  data-i18n="themeLight"
+                >
+                  Light
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="actions-row">
+            <button id="btn-connect" type="submit" class="btn btn-primary focusable" data-i18n="connectBtn"></button>
+            <button id="btn-test" type="button" class="btn btn-secondary focusable" data-i18n="testBtn"></button>
+          </div>
+        </form>
+
+        <footer class="setup-footer">
+          <span data-i18n="footerNavHint"></span>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

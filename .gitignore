@@ -1,0 +1,17 @@
+node_modules/
+dist/
+certs/
+*.p12
+*.pwd
+*.key
+*.pem
+*.wgt
+*.tpk
+.DS_Store
+.buildResult/
+tizen-dotnet/bin/
+tizen-dotnet/obj/
+tizen-dotnet/res/web/
+tizen-dotnet/shared/res/
+.env
+.env.*
